@@ -27,6 +27,7 @@ sequenceDiagram
          end
         else Control Plan NOT approved
           s3->>gateway: 423 :locked { object: 'control plan' }
+          note left on gateway:  File archived for manual reprocessing .<br />Notification of unapproved data.
         end
       else Control Plan NOT in S3
         s3->>gateway: 404 :not_found { object: 'control plan' }
