@@ -4,7 +4,7 @@ sequenceDiagram
   participant IT011-22
   participant gateway as SAP GATEWAY
   participant s3 as STAGE THREE
-%%  participant REACTION
+  participant REACTION
 %% activate TIBCO
 
   activate IT011-22
@@ -56,18 +56,12 @@ sequenceDiagram
       s3->>s3: Parameter Value creation
       s3->>gateway: 201 :created { id: <parameter_value_id> }
   end
-
-
-
-
-
-
-
-
-
-
   deactivate s3
-
+  gateway ->> REACTION: /api/v1/batches
+  activate REACTION
+  note right of gateway: dimensioneLotto, linea, dataCreazione
+  REACTION->>gateway: 200 :ok
+  deactivate REACTION
   deactivate gateway
 
   deactivate IT011-22
