@@ -41,7 +41,21 @@ sequenceDiagram
     s3->>gateway: 404 :not_found { object: 'material' }
     note left of gateway: File archived for manual reprocessing .<br />Notification of missing data.
   end
-
+  deactivate s3  
+  gateway ->> s3: /api/v1/parameter_values
+  activate s3
+  note right of gateway: batch_id, codice, risultato, dataAggiornamento, operatore***
+  alt Parameter Value in S3
+    alt Parameter Value updated
+      s3->>s3: Parameter Value update
+      s3->>gateway: 204 :no_content
+    else Parameter Value NOT updated
+       s3->>gateway: 200 :ok
+    end
+  else Parameter Value NOT in S3
+      s3->>s3: Parameter Value creation
+      s3->>gateway: 201 :created { id: <parameter_value_id> }
+  end
 
 
 
