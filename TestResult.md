@@ -1,0 +1,62 @@
+```mermaid
+sequenceDiagram
+  participant TIBCO
+  participant IT011-22
+  participant gateway as SAP GATEWAY
+  participant s3 as STAGE THREE
+%%  participant REACTION
+%% activate TIBCO
+
+  activate IT011-22
+  TIBCO -->> IT011-22: TestResult_GUID16.json
+%% deactivate TIBCO
+  activate gateway
+  gateway ->> IT011-22: /sftp/tibco/production
+  gateway ->> s3: /api/v1/batches
+  activate s3
+  note right of gateway: articolo, pianoControllo, versionePiano, lotto, dimensioneLotto, linea, dataCreazione
+  alt Material in S3
+    alt Process in S3
+      alt Control Plan in S3
+        alt Control Plan approved
+         alt Batch in S3
+           s3->>gateway: 200 :ok
+         else Batch NOT in S3
+           s3->>s3: Batch creation
+           s3->>gateway: 201 :created { id: <batch_id> }
+         end
+        else Control Plan NOT approved
+          s3->>gateway: 423 :locked { object: 'control plan' }
+        end
+      else Control Plan NOT in S3
+        s3->>gateway: 404 :not_found { object: 'control plan' }
+        note left of gateway: File archived for manual reprocessing .<br />Notification of missing data.
+      end
+    else Process NOT in S3
+      s3->>gateway: 404 :not_found { object: 'process' }
+      note left of gateway: File archived for manual reprocessing .<br />Notification of missing data.
+    end
+  else Material NOT in S3
+    s3->>gateway: 404 :not_found { object: 'material' }
+    note left of gateway: File archived for manual reprocessing .<br />Notification of missing data.
+  end
+
+
+
+
+
+
+
+
+
+
+
+  deactivate s3
+
+  deactivate gateway
+
+  deactivate IT011-22
+
+ 
+
+```
