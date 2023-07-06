@@ -23,7 +23,7 @@ sequenceDiagram
       s3->>gateway: 201 :created { id: <control_plan_id> }
     end
   else Material NOT in S3
-   s3->>gateway: 404 :not_found { object: 'material' }
+   s3->>gateway: 404 :not_found { object: 'material', code: <articolo> }
    note left of gateway: File archived for manual reprocessing .<br />Notification of missing data.
   end
   deactivate s3  
@@ -41,7 +41,7 @@ sequenceDiagram
       s3->>gateway: 201 :created { id: <item_id> }
     end
   else Phase NOT in S3
-   s3->>gateway: 404 :not_found { object: 'phase' }
+   s3->>gateway: 404 :not_found { object: 'phase', code: <phase> }
    Note left of gateway:  File archived for manual reprocessing .<br />Notification of missing data.
   end
 
