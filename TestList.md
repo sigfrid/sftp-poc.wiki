@@ -37,8 +37,8 @@ sequenceDiagram
       alt Parameter NOT in S3
         s3->>s3:Parameter creation
       end
-      s3->>s3: Item creation
-      s3->>gateway: 201 :created { id: <item_id> }
+      s3->>s3: Control Plan Item creation
+      s3->>gateway: 201 :created { id: <control_plan_item_id> }
     end
   else Phase NOT in S3
    s3->>gateway: 404 :not_found { object: 'phase', code: <phase> }
