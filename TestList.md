@@ -46,10 +46,10 @@ sequenceDiagram
       end
       s3 ->> gateway: 201 :created { id: <control_plan_item_id> }
 rect rgb(200, 150, 255)
-note right of s3: limited pò essere aggiornato???
+note right of s3: limite upò essere aggiornato???
 end
     else Process Phase NOT in S3
-     s3->>gateway: 404 :not_found { object: 'production phase', code: <phase> }
+     s3->>gateway: 404 :not_found { object: 'production phase', code: <operazione> }
      note left of gateway:  File archived for manual reprocessing.<br />Notification of missing data.
     end
   end
