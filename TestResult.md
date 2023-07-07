@@ -15,7 +15,7 @@ sequenceDiagram
   par
     gateway ->> s3: /api/v1/batches
     activate s3
-    note right of gateway: articolo, pianoControllo, lotto, dataInizioControllo, dimensioneLotto, linea, dataCreazione
+    note right of gateway: articolo, pianoControllo, dataInizioControllo, lotto, dimensioneLotto, linea, dataCreazione
     alt Material in S3
       alt Production Process in S3
         alt Control Plan in S3
