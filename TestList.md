@@ -11,7 +11,7 @@ sequenceDiagram
   gateway ->> IT011-22: /sftp/tibco/production
   gateway ->> s3: /api/v1/control_plans
   activate s3
-  note right of gateway: id, pianoControllo, versionePiano
+  note right of gateway: id, pianoControllo, dataInizioValidita
   opt Control Plan NOT in S3
     s3 ->> s3: Control Plan creation
   end
