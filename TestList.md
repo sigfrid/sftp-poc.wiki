@@ -26,7 +26,7 @@ sequenceDiagram
       opt OBJECT NOT in S3
         s3 ->> s3: OBJECT creation
       end
-      s3 ->> gateway: 201 :created { id: <object_id> }
+      s3 ->> gateway: 201 :created { id: <material_id> }
     else Material NOT in S3
       s3->>gateway: 404 :not_found { object: 'material', code: <articolo> }
       note left of gateway: File archived for manual reprocessing.<br />Notification of missing data.
