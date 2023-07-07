@@ -48,9 +48,6 @@ end
       gateway ->> s3: /api/v1/batches/:batch_id/parameter_values
       activate s3
       note right of gateway: codice, risultato, dataAggiornamento, operatore
-rect rgb(200, 150, 255)
-note right of s3: operatore???
-end
       opt Parameter Valuen NOT in S3
         s3 ->> s3: Parameter Value creation
       end
