@@ -12,59 +12,59 @@ sequenceDiagram
 %% deactivate TIBCO
   activate gateway
   gateway ->> IT011-22: /sftp/tibco/production
-  gateway ->> s3: /api/v1/batches
-  activate s3
-  note right of gateway: articolo, pianoControllo, dataInizioValidita, lotto, dimensioneLotto, linea, dataCreazione
-  alt Material in S3
-    alt Production Process in S3
-      alt Control Plan in S3
-        alt Control Plan approved
-         opt Batch NOT in S3
-           s3 ->> s3: Batch creation
-         end
-         s3 ->> gateway: 201 :created { id: <batch_id> }
-        else Control Plan NOT approved
-          s3 ->> gateway: 423 :locked { object: 'control plan', code: pianoControllo }
-          note left of gateway: File archived for manual reprocessing .<br />Notification of unapproved data.
+  par
+    gateway ->> s3: /api/v1/batches
+    activate s3
+    note right of gateway: articolo, pianoControllo, dataInizioValidita, lotto, dimensioneLotto, linea, dataCreazione
+    alt Material in S3
+      alt Production Process in S3
+        alt Control Plan in S3
+          alt Control Plan approved
+           opt Batch NOT in S3
+             s3 ->> s3: Batch creation
+           end
+           s3 ->> gateway: 201 :created { id: <batch_id> }
+          else Control Plan NOT approved
+            s3 ->> gateway: 423 :locked { object: 'control plan', code: pianoControllo }
+            note left of gateway: File archived for manual reprocessing .<br />Notification of unapproved data.
+          end
+        else Control Plan NOT in S3
+          s3 ->> gateway: 404 :not_found { object: 'control plan', code: pianoControllo }
+          note left of gateway: File archived for manual reprocessing .<br />Notification of missing data.
         end
-      else Control Plan NOT in S3
-        s3 ->> gateway: 404 :not_found { object: 'control plan', code: pianoControllo }
+      else Production Process NOT in S3
+        s3->>gateway: 404 :not_found { object: 'process', code: linea }
         note left of gateway: File archived for manual reprocessing .<br />Notification of missing data.
       end
-    else Production Process NOT in S3
-      s3->>gateway: 404 :not_found { object: 'process', code: linea }
+    else Material NOT in S3
+      s3->>gateway: 404 :not_found { object: 'material', code: articolo }
       note left of gateway: File archived for manual reprocessing .<br />Notification of missing data.
     end
-  else Material NOT in S3
-    s3->>gateway: 404 :not_found { object: 'material', code: articolo }
-    note left of gateway: File archived for manual reprocessing .<br />Notification of missing data.
-  end
-  deactivate s3
-  loop For each JSON object in /test/dettagli/item with limiteSpecifica matching numerical range
-    gateway ->> s3: /api/v1/batches/:batch_id/parameter_values
-    activate s3
-    note right of gateway: codice, risultato, dataAggiornamento, operatore
+    deactivate s3
+    loop For each JSON object in /test/dettagli/item with limiteSpecifica matching numerical range
+      gateway ->> s3: /api/v1/batches/:batch_id/parameter_values
+      activate s3
+      note right of gateway: codice, risultato, dataAggiornamento, operatore
 rect rgb(200, 150, 255)
 note right of s3: operatore???
 end
-    opt Parameter Valuen NOT in S3
-      s3 ->> s3: Parameter Value creation
+      opt Parameter Valuen NOT in S3
+        s3 ->> s3: Parameter Value creation
+      end
+      opt Parameter Valuen in S3 with different recorded_on (dataAggiornamento)
+        s3 ->> s3: Parameter Value update
+      end
+      s3 ->> gateway: 201 :created { id: <control_plan_item_id> }
     end
-    opt  Parameter Valuen in S3 with different recorded_on (dataAggiornamento)
-      s3 ->> s3: Parameter Value update
-    end
-    s3 ->> gateway: 201 :created { id: <control_plan_item_id> }
+    deactivate s3
+  and
+    gateway ->> REACTION: /api/v1/batches
+    activate REACTION
+    note right of gateway: dimensioneLotto, linea, dataCreazione
+    REACTION ->> gateway: 200 :ok
+    deactivate REACTION
   end
-  deactivate s3
-  gateway ->> REACTION: /api/v1/batches
-  activate REACTION
-  note right of gateway: dimensioneLotto, linea, dataCreazione
-  REACTION->>gateway: 200 :ok
-  deactivate REACTION
+
   deactivate gateway
-
   deactivate IT011-22
-
- 
-
 ```
