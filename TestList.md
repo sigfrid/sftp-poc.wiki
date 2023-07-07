@@ -18,7 +18,7 @@ sequenceDiagram
   s3 ->> gateway: 201 :created { id: <control_plan_id> }
 
   deactivate s3  
-  loop For each MATERIAL
+  loop For each JSON object in /test/materiale/item
     gateway ->> s3: /api/v1/control_plans/:control_plan_id/materials
     activate s3
     note right of gateway: articolo
@@ -33,7 +33,7 @@ sequenceDiagram
     end
   end
   deactivate s3
-  loop For each CONTROL PLAN ITEM
+  loop For each JSON object in /test/dettagli/item with limiteSpecifica matching numerical range
     gateway ->> s3: /api/v1/control_plans/:control_plan_id/items
     activate s3
     note right of gateway: codice, descrizione, udm, operazione, limitiSpecifica
