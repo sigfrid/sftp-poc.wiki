@@ -41,7 +41,7 @@ sequenceDiagram
       note left of gateway: File archived for manual reprocessing .<br />Notification of missing data.
     end
     deactivate s3
-    loop For each JSON object in /test/dettagli/item with limiteSpecifica matching numerical range
+    loop For each JSON object in /testResult/dettagli/item
       gateway ->> s3: /api/v1/batches/:batch_id/parameter_values
       activate s3
       note right of gateway: codice, risultato, dataAggiornamento, operatore
