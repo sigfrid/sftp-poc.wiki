@@ -24,35 +24,36 @@ sequenceDiagram
          end
          s3 ->> gateway: 201 :created { id: <batch_id> }
         else Control Plan NOT approved
-          s3 ->> gateway: 423 :locked { object: 'control plan', code: 'pianoControllo' }
+          s3 ->> gateway: 423 :locked { object: 'control plan', code: pianoControllo }
           note left of gateway: File archived for manual reprocessing .<br />Notification of unapproved data.
         end
       else Control Plan NOT in S3
-        s3 ->> gateway: 404 :not_found { object: 'control plan', code: 'pianoControllo' }
+        s3 ->> gateway: 404 :not_found { object: 'control plan', code: pianoControllo }
         note left of gateway: File archived for manual reprocessing .<br />Notification of missing data.
       end
     else Production Process NOT in S3
-      s3->>gateway: 404 :not_found { object: 'process' }
+      s3->>gateway: 404 :not_found { object: 'process', code: linea }
       note left of gateway: File archived for manual reprocessing .<br />Notification of missing data.
     end
   else Material NOT in S3
-    s3->>gateway: 404 :not_found { object: 'material' }
+    s3->>gateway: 404 :not_found { object: 'material', code: articolo }
     note left of gateway: File archived for manual reprocessing .<br />Notification of missing data.
   end
-  deactivate s3  
-  gateway ->> s3: /api/v1/parameter_values
-  activate s3
-  note right of gateway: batch_id, codice, risultato, dataAggiornamento, operatore***
-  alt Parameter Value in S3
-    alt Parameter Value updated
-      s3->>s3: Parameter Value update
-      s3->>gateway: 204 :no_content
-    else Parameter Value NOT updated
-       s3->>gateway: 200 :ok
+  deactivate s3
+  loop For each JSON object in /test/dettagli/item with limiteSpecifica matching numerical range
+    gateway ->> s3: /api/v1/batches/:batch_id/parameter_values
+    activate s3
+    note right of gateway: codice, risultato, dataAggiornamento, operatore
+rect rgb(200, 150, 255)
+note right of s3: operatore???
+end
+    opt Parameter Valuen NOT in S3
+      s3 ->> s3: Parameter Value creation
     end
-  else Parameter Value NOT in S3
-      s3->>s3: Parameter Value creation
-      s3->>gateway: 201 :created { id: <parameter_value_id> }
+    opt  Parameter Valuen in S3 with different recorded_on (dataAggiornamento)
+      s3 ->> s3: Parameter Value update
+    end
+    s3 ->> gateway: 201 :created { id: <control_plan_item_id> }
   end
   deactivate s3
   gateway ->> REACTION: /api/v1/batches
