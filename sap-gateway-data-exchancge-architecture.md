@@ -13,27 +13,36 @@ graph LR
   s3p["Stage Three Production"]
   s3t["Stage Three Test"]
 
-  subgraph "Elmec Cloud | ACS Dobfar LAN"
-    direction LR
-    p0e --> tp
-    t0e --> tt
-    q0e --> tt
+  p0e --> tp
+  t0e --> tt
+  q0e --> tt
+  subgraph "Elmec Cloud"
+    p0e
+    t0e
+    q0e
+  end
+  subgraph "ACS Dobfar LAN"
+    tp
+    tt
   end
   tp --> |"sftp tibcouserprod@212.243.149.99"| dp
   tt --> |"sftp tibcousertest@212.243.149.99"| dt
   subgraph "InfoRLife LAN"
-    direction LR
-    dp --> gp
-    dt --> gt
+    subgraph "INLAB011-22"
+      direction RL
+      dp --> gp
+      dt --> gt
+    end
     gp --> r
+    subgraph "INLAB05-20"
+      r
+    end
   end
   subgraph "Exoscale Cloud"
     direction LR
     gp --> s3p
     gt --> s3t
   end
-
-
-
- 
 ```
+
+&ast; dropbox
