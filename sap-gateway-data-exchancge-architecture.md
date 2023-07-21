@@ -29,9 +29,8 @@ graph LR
   tt --> |"sftp tibcousertest@212.243.149.99"| dt
   subgraph "InfoRLife LAN"
     subgraph "INLAB011-22"
-      direction RL
-      dp --> gp
-      dt --> gt
+      dp o--o gp
+      dt o--o gt
     end
     gp --> r
     subgraph "INLAB05-20"
@@ -39,7 +38,6 @@ graph LR
     end
   end
   subgraph "Exoscale Cloud"
-    direction LR
     gp --> s3p
     gt --> s3t
   end
